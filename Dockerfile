@@ -8,6 +8,7 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=3210 STORAGE_DRIVER=postgres RESOURCE_
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json ./
+COPY src/base-path.mjs ./src/base-path.mjs
 COPY server ./server
 COPY schema ./schema
 COPY scripts/import-legacy.mjs scripts/package-resources.mjs scripts/upload-resources.mjs scripts/import-questions.mjs scripts/publish-question-import.mjs scripts/repair-material-groups.mjs ./scripts/
