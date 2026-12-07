@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      args:
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
     image: ${FRONTEND_IMAGE:-xingce-frontend:local}
     restart: unless-stopped
     environment:

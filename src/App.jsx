@@ -7,7 +7,7 @@ import { ArrowUpRight, ArrowRight, ArrowLeft, Check, ChevronDown, ChevronRight, 
   CircleCheck, CircleX, LoaderCircle, RotateCcw, Image as ImageIcon, Download, Plus,
   Clock3, Eye, Layers3, Radio, ShieldCheck, FileText, ExternalLink, WifiOff, Target,
   ChartNoAxesCombined, MousePointer2, ListChecks, CircleDot, ScanEye } from 'lucide-react';
-import { api, savedMatch, saveMatch, savedSession, saveSession, streamMatch, SESSION_KEY } from './api';
+import { api, rewriteAssetUrls, savedMatch, saveMatch, savedSession, saveSession, streamMatch, SESSION_KEY } from './api';
 import LearningHub, { LearnerLogin } from './LearningHub';
 import { CoachPanel, QuestionNotebook } from './StudyTools';
 import AdminPanel from './AdminPanel.jsx';
@@ -22,7 +22,7 @@ function Brand({ onClick }) {
   return <button className="brand" onClick={onClick} aria-label="返回学习中心"><span className="brand-symbol"><ScanLine size={22} strokeWidth={2.4} /></span><span>栗知自习室<span className="brand-en">ONE QUESTION, ONE STEP</span></span><span className="beta">BETA</span></button>;
 }
 function Rich({ html, className = '', onImage }) {
-  const markup = useMemo(() => ({ __html: DOMPurify.sanitize(html || '', {
+  const markup = useMemo(() => ({ __html: DOMPurify.sanitize(rewriteAssetUrls(html || ''), {
     USE_PROFILES: { html: true, mathMl: true }, FORBID_TAGS: ['style', 'iframe', 'svg'], FORBID_ATTR: ['style', 'srcset'],
   }) }), [html]);
   return <div className={`rich-text ${className}`} onClick={event => {

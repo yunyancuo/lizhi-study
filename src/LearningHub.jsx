@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import DOMPurify from 'dompurify';
 import { ArrowRight, ArrowUpRight, BookOpen, Bookmark, CalendarDays, Check, ChevronDown, ChevronRight, CircleCheck, CircleHelp, CircleX, Clock3, Eye, FileText, Flame, GraduationCap, History, Image as ImageIcon, LayoutDashboard, LoaderCircle, LockKeyhole, LogOut, Play, Plus, RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, Trash2, Trophy, X, Zap } from 'lucide-react';
-import { api } from './api.js';
+import { api, rewriteAssetUrls } from './api.js';
 import './learning.css';
 import ObserverSkill from './ObserverSkill.jsx';
 import { KnowledgeBrowse, AiPractice } from './KnowledgeHub.jsx';
@@ -11,7 +11,7 @@ const pct = value => value == null ? '—' : `${Number(value).toFixed(Number(val
 const when = value => value ? new Date(value).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '尚未开始';
 const duration = ms => !ms ? '0 分钟' : ms < 60000 ? `${Math.round(ms / 1000)} 秒` : `${Math.round(ms / 60000)} 分钟`;
 const plain = html => { const element = document.createElement('div'); element.innerHTML = DOMPurify.sanitize(html || ''); return element.textContent || ''; };
-const clean = html => DOMPurify.sanitize(html || '', { USE_PROFILES: { html: true, mathMl: true }, FORBID_TAGS: ['style', 'iframe', 'svg'], FORBID_ATTR: ['style', 'srcset'] });
+const clean = html => DOMPurify.sanitize(rewriteAssetUrls(html || ''), { USE_PROFILES: { html: true, mathMl: true }, FORBID_TAGS: ['style', 'iframe', 'svg'], FORBID_ATTR: ['style', 'srcset'] });
 const modeName = item => item.mode === 'practice' || item.settings?.mode === 'practice' ? '自主练习' : item.mode === 'jev' || item.settings?.mode === 'jev' ? 'JEV 对战' : 'AI 对战';
 const labels = { overview: '学习概览', practice: '开始练习', wrong: '错题本', bookmarks: '收藏夹', knowledge: '知识库', drafts: 'AI 出题', history: '学习记录', public: '公开监督', skill: 'AI 监督', settings: '学习设置' };
 const publicHubView = () => ['skill', 'history'].includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : null;

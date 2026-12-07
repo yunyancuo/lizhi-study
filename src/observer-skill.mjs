@@ -5,7 +5,8 @@ const MARKER = '__LIZHI_SITE_URL__';
 export function siteOrigin(value) {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('站点地址须为 HTTP 或 HTTPS 地址。');
-  return url.origin;
+  const basePath = url.pathname.replace(/\/+$/, '');
+  return basePath ? `${url.origin}${basePath}` : url.origin;
 }
 
 export function skillUrl(origin) { return `${siteOrigin(origin)}/skills/${SKILL_NAME}/SKILL.md`; }

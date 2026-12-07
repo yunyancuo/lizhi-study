@@ -1,3 +1,9 @@
+import { normalizeBasePath, rewriteAssetUrls as rewriteHtmlAssets, withBase as joinBase } from './base-path.mjs';
+
+export const BASE_PATH = normalizeBasePath(import.meta.env.BASE_URL || '/');
+export const withBase = path => joinBase(path, BASE_PATH);
+export const rewriteAssetUrls = html => rewriteHtmlAssets(html, BASE_PATH);
+
 const STORAGE_KEY = 'xingce-duel.match.v1';
 export const SESSION_KEY = 'xingce-study.session.v1';
 const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
@@ -24,7 +30,7 @@ export async function api(url, { method = 'GET', body, token, signal, raw = fals
   let response;
   try {
     const timeout = AbortSignal.timeout(timeoutMs);
-    response = await fetch(url, { method, cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout, headers: { ...headers(token, body !== undefined && !raw, sessionToken), ...(raw ? { 'Content-Type': 'application/octet-stream' } : {}) },
+    response = await fetch(withBase(url), { method, cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout, headers: { ...headers(token, body !== undefined && !raw, sessionToken), ...(raw ? { 'Content-Type': 'application/octet-stream' } : {}) },
       ...(body !== undefined ? { body: raw ? body : JSON.stringify(body) } : {}) });
   } catch (error) {
     if (error.name === 'TimeoutError') throw new Error('网络响应有点慢，请稍后重试。');
@@ -52,14 +58,14 @@ async function events(response, signal, onEvent) {
 }
 export async function streamMatch(credentials, signal, onEvent) {
   const sessionToken = savedSession()?.token;
-  const response = await fetch(`/api/matches/${credentials.id}/events`, { signal, cache: 'no-store', headers: headers(credentials.token, false, sessionToken) });
+  const response = await fetch(withBase(`/api/matches/${credentials.id}/events`), { signal, cache: 'no-store', headers: headers(credentials.token, false, sessionToken) });
   if (!response.ok) return failure(response, false, sessionToken);
   await events(response, signal, onEvent);
   if (!signal.aborted) throw new Error('练习连接已断开');
 }
 export async function streamCoach(id, index, message, signal, onEvent) {
   const sessionToken = savedSession()?.token;
-  const response = await fetch(`/api/matches/${id}/coach`, { method: 'POST', signal, cache: 'no-store', headers: headers(null, true, sessionToken), body: JSON.stringify({ index, message }) });
+  const response = await fetch(withBase(`/api/matches/${id}/coach`), { method: 'POST', signal, cache: 'no-store', headers: headers(null, true, sessionToken), body: JSON.stringify({ index, message }) });
   if (!response.ok) return failure(response, false, sessionToken);
   let complete = false;
   await events(response, signal, (type, data) => {
