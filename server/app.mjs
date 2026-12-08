@@ -29,6 +29,16 @@ export function createApp(bank, service, config, options = {}) {
   app.locals.learning = learning; app.locals.coach = coach; app.locals.knowledge = knowledge; app.locals.drafts = drafts; app.locals.aiConfig = aiConfig;
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
+  const basePrefix = (config.basePath || '/').replace(/\/+$/, '');
+  if (basePrefix) {
+    app.use((req, _res, next) => {
+      if (req.url === basePrefix || req.url.startsWith(`${basePrefix}/`) || req.url.startsWith(`${basePrefix}?`)) {
+        req.url = req.url.slice(basePrefix.length) || '/';
+        if (req.url.startsWith('?')) req.url = `/${req.url}`;
+      }
+      next();
+    });
+  }
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff'); res.set('Referrer-Policy', 'same-origin');
     res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Eye, LoaderCircle, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
+import { BASE_PATH, withBase } from './api.js';
 import { loadSkillFiles, observerPrompt, saveDownload, siteOrigin, skillUrl, skillZip } from './observer-skill.mjs';
 import './observer-skill.css';
 
@@ -7,7 +8,7 @@ const questions = ['看看最近 7 天练得怎么样，和前 7 天比较一下
 const accuracy = value => value == null ? '暂无数据' : `${value}%`;
 
 export default function ObserverSkill() {
-  const origin = siteOrigin(window.location.origin), promptRef = useRef(null);
+  const origin = siteOrigin(`${window.location.origin}${BASE_PATH}`), promptRef = useRef(null);
   const [question, setQuestion] = useState(questions[0]), [files, setFiles] = useState(null), [attempt, setAttempt] = useState(0);
   const [fileError, setFileError] = useState(''), [copyStatus, setCopyStatus] = useState('');
   const [stats, setStats] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -24,7 +25,7 @@ export default function ObserverSkill() {
   async function preview() {
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/public/stats', { credentials: 'omit', headers: { Accept: 'application/json' } });
+      const response = await fetch(withBase('/api/public/stats'), { credentials: 'omit', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(response.status === 429 ? '查询有点频繁，稍等一分钟再试。' : '暂时无法读取公开数据，请稍后重试。');
       const next = await response.json();
       if (next.schemaVersion !== '1.0') throw new Error('统计服务暂不可用，请稍后重试。');

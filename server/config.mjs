@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeBasePath } from '../src/base-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 
@@ -47,6 +48,7 @@ export function loadConfig(overrides = {}) {
     profileName: String(e.LEARNER_NAME || '备考同学').trim().slice(0, 32) || '备考同学',
     trustProxy: /^\d+$/.test(e.TRUST_PROXY || '') ? Number(e.TRUST_PROXY) : e.TRUST_PROXY || false,
     publicUrl: url(e.PUBLIC_URL),
+    basePath: normalizeBasePath(e.APP_BASE_PATH || e.VITE_BASE_PATH || '/'),
     dataPath: path.resolve(e.QUESTION_BANK_PATH || path.join(ROOT, 'data/xingce/questions.jsonl')),
     imagesPath,
     resourceVersion: e.QUESTION_RESOURCE_VERSION || '',
