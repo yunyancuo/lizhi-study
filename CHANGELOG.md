@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- 支持可配置反向代理子路径部署（`VITE_BASE_PATH` / `APP_BASE_PATH`），并修复后端镜像缺少 `src/base-path.mjs` 与 Node.js 单测环境读取 `import.meta.env` 报错的问题。
+- 支持自托管 BIGAI GS1（General System One）原生决策模型与原生多模态图文直传，提供零框架依赖的 `scripts/serve_gs1.py` 推理服务端（支持 `--weights` 无损合并 LoRA + 决策头与 `--cpu-vision`）及超级管理员面板预设。
+- 补齐四选一行测 System 1 决策模型完整训练与评测工具链：新增多源数据清洗与 SHA-256 跨集防泄漏去重脚本 `scripts/gs1/prepare_dataset.py`、LoRA + 决策头与 `NLL + Multiclass Brier` 校准微调脚本 `scripts/gs1/train_systemone.py`、准确率/ECE/置信度覆盖曲线评测脚本 `scripts/gs1/eval_systemone.py` 及系统训练指南 `docs/references/gs1-training-guide.md`。
+
 ## [0.5.0] — 2026-10-19
 
 - 修复同材料在多份原卷中小题集合不完全一致时的乱序：以覆盖最完整的原卷为主序，其余来源的小题稳定追加。增加材料题库审计与重排工具，生成可热发布的新资源包，并逐题校验原题内容摘要不变，保留历史成绩、错题和笔记引用。
