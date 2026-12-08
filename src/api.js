@@ -1,6 +1,6 @@
 import { normalizeBasePath, rewriteAssetUrls as rewriteHtmlAssets, withBase as joinBase } from './base-path.mjs';
 
-export const BASE_PATH = normalizeBasePath(import.meta.env.BASE_URL || '/');
+export const BASE_PATH = normalizeBasePath(import.meta.env?.BASE_URL || '/');
 export const withBase = path => joinBase(path, BASE_PATH);
 export const rewriteAssetUrls = html => rewriteHtmlAssets(html, BASE_PATH);
 
